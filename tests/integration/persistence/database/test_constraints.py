@@ -91,7 +91,9 @@ class TestConstraints:
 
             session.add(event(learner, second))
 
-            with pytest.raises(IntegrityError):
+            with pytest.raises(
+                IntegrityError, match="review_events_learner_id_sequence_key"
+            ):
                 session.flush()
 
     def test_different_learners_can_share_a_sequence(self, engine: Engine) -> None:
@@ -111,7 +113,7 @@ class TestConstraints:
 
             session.add(event(learner, selection, sequence=2))
 
-            with pytest.raises(IntegrityError):
+            with pytest.raises(IntegrityError, match="review_events_selection_id_key"):
                 session.flush()
 
     def test_sequences_start_at_one(self, engine: Engine) -> None:
@@ -119,7 +121,7 @@ class TestConstraints:
             learner = add_learner(session)
             session.add(event(learner, add_selection(session, learner), sequence=0))
 
-            with pytest.raises(IntegrityError):
+            with pytest.raises(IntegrityError, match="sequence_positive"):
                 session.flush()
 
     def test_an_unknown_outcome_is_rejected(self, engine: Engine) -> None:
@@ -129,7 +131,7 @@ class TestConstraints:
                 event(learner, add_selection(session, learner), outcome="maybe")
             )
 
-            with pytest.raises(IntegrityError):
+            with pytest.raises(IntegrityError, match="outcome_known"):
                 session.flush()
 
     def test_an_event_needs_a_real_learner(self, engine: Engine) -> None:
@@ -140,5 +142,5 @@ class TestConstraints:
             record.learner_id = uuid.uuid4()
             session.add(record)
 
-            with pytest.raises(IntegrityError):
+            with pytest.raises(IntegrityError, match="review_events_learner_id_fkey"):
                 session.flush()

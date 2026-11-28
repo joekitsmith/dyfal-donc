@@ -147,7 +147,9 @@ class TestSelectionRepository:
         issued = repository.issue(new_selection(learner.id))
         repository.consume(consuming(learner.id, issued.id, NOW))
 
-        with pytest.raises(SelectionAlreadyAnsweredError):
+        with pytest.raises(
+            SelectionAlreadyAnsweredError, match="already been answered"
+        ):
             repository.consume(consuming(learner.id, issued.id, NOW))
 
     def test_an_expired_selection_cannot_be_answered(self, session: Session) -> None:
@@ -155,7 +157,7 @@ class TestSelectionRepository:
         repository = SelectionRepository(session)
         issued = repository.issue(new_selection(learner.id))
 
-        with pytest.raises(SelectionExpiredError):
+        with pytest.raises(SelectionExpiredError, match="has expired"):
             repository.consume(consuming(learner.id, issued.id, NOW + LIFETIME))
 
     def test_a_selection_can_be_answered_just_before_it_expires(
@@ -172,7 +174,7 @@ class TestSelectionRepository:
     def test_an_unknown_selection_is_not_found(self, session: Session) -> None:
         learner = add_learner(session)
 
-        with pytest.raises(SelectionNotFoundError):
+        with pytest.raises(SelectionNotFoundError, match="was not issued"):
             SelectionRepository(session).consume(
                 consuming(learner.id, uuid.uuid4(), NOW)
             )
@@ -185,7 +187,7 @@ class TestSelectionRepository:
         repository = SelectionRepository(session)
         issued = repository.issue(new_selection(owner.id))
 
-        with pytest.raises(SelectionNotFoundError):
+        with pytest.raises(SelectionNotFoundError, match="was not issued"):
             repository.consume(consuming(other.id, issued.id, NOW))
 
 
@@ -255,14 +257,14 @@ class TestEventRepository:
             new_selection(learner.id, "lex:b", "ex:2")
         )
 
-        with pytest.raises(EventOutOfOrderError):
+        with pytest.raises(EventOutOfOrderError, match="chronological order"):
             EventRepository(session).append(new_event(late, NOW - timedelta(1)))
 
     def test_an_unknown_learner_is_rejected(self, session: Session) -> None:
         learner = add_learner(session)
         issued = SelectionRepository(session).issue(new_selection(learner.id))
 
-        with pytest.raises(LearnerNotFoundError):
+        with pytest.raises(LearnerNotFoundError, match="does not exist"):
             EventRepository(session).append(
                 replace(new_event(issued, NOW), learner_id=uuid.uuid4())
             )

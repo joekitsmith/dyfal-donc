@@ -84,7 +84,7 @@ class TestRegistration:
         )
         response = authenticator.register(begun.options, ORIGIN)
 
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_registration(settings, response, b"another challenge")
 
     def test_a_response_from_another_origin_does_not_verify(
@@ -98,11 +98,11 @@ class TestRegistration:
         )
         response = authenticator.register(begun.options, "https://evil.example")
 
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_registration(settings, response, begun.challenge)
 
     def test_garbage_does_not_verify(self, settings: PasskeySettings) -> None:
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_registration(settings, {"nonsense": 1}, b"challenge")
 
 
@@ -142,7 +142,7 @@ class TestAuthentication:
         begun = begin_authentication(settings)
         response = authenticator.sign_in(begun.options, ORIGIN)
 
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_authentication(
                 settings, response, begun.challenge, public_key=public_key, sign_count=5
             )
@@ -155,7 +155,7 @@ class TestAuthentication:
         begun = begin_authentication(settings)
         response = authenticator.sign_in(begun.options, ORIGIN)
 
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_authentication(
                 settings, response, begun.challenge, public_key=other_key, sign_count=0
             )
@@ -167,7 +167,7 @@ class TestAuthentication:
         begun = begin_authentication(settings)
         response = authenticator.sign_in(begun.options, ORIGIN)
 
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="Passkey did not verify"):
             finish_authentication(
                 settings, response, b"another", public_key=public_key, sign_count=0
             )
@@ -195,12 +195,12 @@ class TestReadingAResponse:
     def test_a_response_without_usable_client_data_is_refused(
         self, response: dict[str, object]
     ) -> None:
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="client data"):
             challenge_of(response)
 
     @pytest.mark.parametrize("response", [{}, {"rawId": 5}])
     def test_a_response_without_a_credential_id_is_refused(
         self, response: dict[str, object]
     ) -> None:
-        with pytest.raises(InvalidPasskeyError):
+        with pytest.raises(InvalidPasskeyError, match="no credential id"):
             credential_id_of(response)

@@ -53,5 +53,7 @@ class TestSpeakExercise:
     ) -> None:
         speech_client.unavailable = True
 
-        with pytest.raises(SpeechUnavailableError):
+        with pytest.raises(
+            SpeechUnavailableError, match="Speech synthesis is unavailable"
+        ):
             speak_exercise(release, speech_client, "i-can-go", AudioTrack.ENGLISH)

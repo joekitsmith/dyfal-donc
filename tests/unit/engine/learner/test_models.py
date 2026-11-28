@@ -54,7 +54,7 @@ class TestReviewEvent:
             make_event(new_item="lex:c")
 
     def test_is_frozen(self) -> None:
-        with pytest.raises(FrozenInstanceError):
+        with pytest.raises(FrozenInstanceError, match="outcome"):
             make_event().outcome = Outcome.MISSED_IT  # type: ignore[misc]
 
 
@@ -65,11 +65,11 @@ class TestOutcome:
 
 class TestLearning:
     def test_rejects_negative_step(self) -> None:
-        with pytest.raises(LearnerError):
+        with pytest.raises(LearnerError, match="cannot be negative"):
             Learning(step_index=-1, exercises_until_due=0)
 
     def test_rejects_negative_countdown(self) -> None:
-        with pytest.raises(LearnerError):
+        with pytest.raises(LearnerError, match="cannot be negative"):
             Learning(step_index=0, exercises_until_due=-1)
 
 
@@ -90,7 +90,7 @@ class TestReviewMemory:
             )
 
     def test_rejects_naive_times(self) -> None:
-        with pytest.raises(LearnerError):
+        with pytest.raises(LearnerError, match="must be timezone-aware"):
             ReviewMemory(
                 stability=1,
                 difficulty=5,
@@ -111,7 +111,7 @@ class TestLearnerState:
             memories={"lex:a": Learning(step_index=0, exercises_until_due=1)}
         )
 
-        with pytest.raises(TypeError):
+        with pytest.raises(TypeError, match="does not support item assignment"):
             state.memories["lex:b"] = Learning(step_index=0, exercises_until_due=1)  # type: ignore[index]
 
     def test_does_not_share_the_dictionary_it_was_given(self) -> None:
@@ -130,7 +130,7 @@ class TestLearnerState:
         )
 
     def test_rejects_naive_last_review(self) -> None:
-        with pytest.raises(LearnerError):
+        with pytest.raises(LearnerError, match="must be timezone-aware"):
             LearnerState(last_reviewed_at=datetime(2026, 1, 1))
 
     def test_holds_both_phases(self, memory_model: FsrsMemoryModel) -> None:

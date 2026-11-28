@@ -110,7 +110,7 @@ class TestUserRepository:
         user = add_user(session)
         LearnerRepository(session).add(AddLearner(user_id=user.id, course_release="r"))
 
-        with pytest.raises(IntegrityError):
+        with pytest.raises(IntegrityError, match="learners_user_id_key"):
             LearnerRepository(session).add(
                 AddLearner(user_id=user.id, course_release="r")
             )
@@ -164,7 +164,9 @@ class TestCredentialRepository:
         repository = CredentialRepository(session)
         repository.add(new_credential(first.id))
 
-        with pytest.raises(CredentialAlreadyRegisteredError):
+        with pytest.raises(
+            CredentialAlreadyRegisteredError, match="already registered"
+        ):
             repository.add(new_credential(second.id))
 
     def test_a_users_passkeys_are_listed_oldest_first(self, session: Session) -> None:
@@ -271,7 +273,7 @@ class TestChallengeRepository:
         used = repository.consume(b"c-1", "registration", NOW)
 
         assert used.challenge == b"c-1"
-        with pytest.raises(ChallengeNotFoundError):
+        with pytest.raises(ChallengeNotFoundError, match="unknown, used or expired"):
             repository.consume(b"c-1", "registration", NOW)
 
     def test_a_challenge_cannot_be_used_for_another_purpose(
@@ -280,18 +282,18 @@ class TestChallengeRepository:
         repository = ChallengeRepository(session)
         repository.add(new_challenge())
 
-        with pytest.raises(ChallengeNotFoundError):
+        with pytest.raises(ChallengeNotFoundError, match="unknown, used or expired"):
             repository.consume(b"c-1", "authentication", NOW)
 
     def test_an_expired_challenge_cannot_be_used(self, session: Session) -> None:
         repository = ChallengeRepository(session)
         repository.add(new_challenge())
 
-        with pytest.raises(ChallengeNotFoundError):
+        with pytest.raises(ChallengeNotFoundError, match="unknown, used or expired"):
             repository.consume(b"c-1", "registration", NOW + LIFETIME)
 
     def test_an_unknown_challenge_cannot_be_used(self, session: Session) -> None:
-        with pytest.raises(ChallengeNotFoundError):
+        with pytest.raises(ChallengeNotFoundError, match="unknown, used or expired"):
             ChallengeRepository(session).consume(b"nope", "registration", NOW)
 
     def test_expired_challenges_are_deleted_and_counted(self, session: Session) -> None:
@@ -324,11 +326,11 @@ class TestRecoveryCodeRepository:
 
         assert owner == user.id
         assert repository.remaining(user.id) == 1
-        with pytest.raises(RecoveryCodeNotFoundError):
+        with pytest.raises(RecoveryCodeNotFoundError, match="unknown or already used"):
             repository.use(UseRecoveryCode(code_hash=b"a", at=NOW))
 
     def test_an_unknown_code_is_not_found(self, session: Session) -> None:
-        with pytest.raises(RecoveryCodeNotFoundError):
+        with pytest.raises(RecoveryCodeNotFoundError, match="unknown or already used"):
             RecoveryCodeRepository(session).use(UseRecoveryCode(code_hash=b"?", at=NOW))
 
     def test_a_new_set_replaces_the_old_one_including_used_codes(
@@ -342,7 +344,7 @@ class TestRecoveryCodeRepository:
         repository.replace(self.codes(user.id, b"new-1"))
 
         assert repository.remaining(user.id) == 1
-        with pytest.raises(RecoveryCodeNotFoundError):
+        with pytest.raises(RecoveryCodeNotFoundError, match="unknown or already used"):
             repository.use(UseRecoveryCode(code_hash=b"old-2", at=NOW))
 
     def test_one_users_codes_do_not_touch_anothers(self, session: Session) -> None:

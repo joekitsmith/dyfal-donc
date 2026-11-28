@@ -77,15 +77,19 @@ class TestProblemReportRepository:
 
 class TestConstraints:
     @pytest.mark.parametrize(
-        "changes",
+        ("changes", "constraint"),
         [
-            {"source": "elsewhere"},
-            {"category": "rude"},
-            {"exercise_id": "a", "item_id": "b"},
+            ({"source": "elsewhere"}, "source_known"),
+            ({"category": "rude"}, "category_known"),
+            ({"exercise_id": "a", "item_id": "b"}, "one_subject_at_most"),
         ],
     )
     def test_rejects_what_the_api_would_not_send(
-        self, session: Session, user_id: uuid.UUID, changes: dict[str, object]
+        self,
+        session: Session,
+        user_id: uuid.UUID,
+        changes: dict[str, object],
+        constraint: str,
     ) -> None:
-        with pytest.raises(IntegrityError):
+        with pytest.raises(IntegrityError, match=constraint):
             ProblemReportRepository(session).add(new_report(user_id, **changes))

@@ -116,7 +116,7 @@ class TestPasskeySettings:
     def test_needs_at_least_one_origin(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("WEBAUTHN_ORIGINS", " , ")
 
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError, match="origins"):
             PasskeySettings(_env_file=None)
 
 
@@ -163,5 +163,5 @@ class TestLoginSessionSettings:
     ) -> None:
         monkeypatch.setenv(name, "0")
 
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError, match="greater than 0"):
             LoginSessionSettings(_env_file=None)
