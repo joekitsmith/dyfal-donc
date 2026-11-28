@@ -96,10 +96,12 @@ class Settings(BaseSettings):
     ``SELECTION_LIFETIME_SECONDS`` is how long a learner has to answer an
     exercise before it expires. ``TTS_URL`` is where the speech service is.
     ``passkeys`` and ``login_session`` are read from ``WEBAUTHN_*`` and ``SESSION_*``.
+    ``DOCS_ENABLED`` turns on the interactive docs and the OpenAPI schema routes.
     """
 
     model_config = SettingsConfigDict(frozen=True, env_file=".env", extra="ignore")
 
+    docs_enabled: bool = False
     curriculum_directory: Path = DEFAULT_CURRICULUM_DIRECTORY
     selection_lifetime_seconds: int = Field(
         default=DEFAULT_SELECTION_LIFETIME_SECONDS, gt=0

@@ -18,6 +18,18 @@ class TestSettings:
     def test_defaults_to_the_repository_curriculum(self) -> None:
         assert (DEFAULT_CURRICULUM_DIRECTORY / "topics.yaml").is_file()
 
+    def test_the_docs_are_off_by_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("DOCS_ENABLED", raising=False)
+
+        assert Settings(_env_file=None).docs_enabled is False
+
+    def test_the_docs_are_turned_on_from_the_environment(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("DOCS_ENABLED", "true")
+
+        assert Settings().docs_enabled is True
+
     def test_a_selection_lasts_an_hour_by_default(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:

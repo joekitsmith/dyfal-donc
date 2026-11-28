@@ -35,6 +35,7 @@ def curriculum_directory() -> Path:
 def client(curriculum_directory: Path) -> Iterator[TestClient]:
     app = create_app(
         Settings(
+            docs_enabled=False,
             curriculum_directory=curriculum_directory,
             database=DatabaseSettings(url="postgresql+psycopg://test@unreachable/db"),
         )
@@ -69,6 +70,7 @@ def audio_client(
 ) -> Iterator[TestClient]:
     app = create_app(
         Settings(
+            docs_enabled=False,
             curriculum_directory=curriculum_directory,
             database=DatabaseSettings(url="postgresql+psycopg://test@unreachable/db"),
         ),
