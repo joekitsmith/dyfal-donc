@@ -14,6 +14,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY pyproject.toml poetry.lock ./
 RUN --mount=type=cache,target=/root/.cache/pypoetry \
     poetry install --only tts --no-root
+RUN .venv/bin/python -m pip uninstall --yes pip
 
 
 # The voices, pinned to an exact revision and checked against their SHA-256

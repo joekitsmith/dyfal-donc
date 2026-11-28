@@ -14,6 +14,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY pyproject.toml poetry.lock ./
 RUN --mount=type=cache,target=/root/.cache/pypoetry \
     poetry install --only main --no-root
+RUN .venv/bin/python -m pip uninstall --yes pip
 
 
 FROM python:3.14.9-slim-trixie
