@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="The same, with the API, Postgres and speech service also on their own ports, for web-dev"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose --file compose.yaml --file compose.debug.yaml up --build --detach --wait

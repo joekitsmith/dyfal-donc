@@ -1,4 +1,4 @@
-# Adds the services' own ports for tools outside Docker: poe, make web-dev, psql
+# Adds the services' own ports for tools outside Docker: poe, mise run web-dev, psql
 services:
   postgres:
     ports:

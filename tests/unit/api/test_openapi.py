@@ -33,7 +33,7 @@ class TestCommittedSchema:
     def test_matches_the_api(self) -> None:
         committed = (REPOSITORY_ROOT / "frontend" / "openapi.json").read_text()
 
-        assert committed == render_openapi_schema(), "Run `make web-types`"
+        assert committed == render_openapi_schema(), "Run `mise run web-types`"
 
 
 class TestMain:

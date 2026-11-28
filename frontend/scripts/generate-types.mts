@@ -11,7 +11,7 @@ if (process.argv.includes("--check")) {
   const committed = await readFile(TYPES_URL, "utf8").catch(() => "");
 
   if (committed !== generated) {
-    console.error("src/api/schema.d.ts is out of date. Run `make web-types`.");
+    console.error("src/api/schema.d.ts is out of date. Run `mise run web-types`.");
     process.exit(1);
   }
 } else {

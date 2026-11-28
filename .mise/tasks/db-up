@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Postgres on localhost:POSTGRES_PORT, for poe and psql"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose --file compose.yaml --file compose.debug.yaml up --detach --wait postgres

@@ -11,11 +11,12 @@ A spaced-repetition Welsh speaking course (South Wales Welsh) with LLM-assisted,
 
 ## Quickstart
 
-Needs Docker.
+Needs Docker and [mise](https://mise.jdx.dev/getting-started.html), which installs every other tool at the version the project pins.
 
 ```sh
+mise install
 cp .env.example .env
-make stack-up              # Postgres, the speech service, the API, the web app and nginx
+mise run stack-up          # Postgres, the speech service, the API, the web app and nginx
 ```
 
 Then open http://localhost:8080. Only nginx is published: it serves the app and sends `/api` to the API, so the browser sees one origin.
@@ -43,38 +44,42 @@ The images, their settings and what a deployment must provide are in [`deploy/`]
 
 ## Development
 
+Run `mise tasks` to list the tasks. With [mise activated in your shell](https://mise.jdx.dev/getting-started.html#activate-mise), `poetry` and `pnpm` are the pinned ones.
+
 ```sh
 poetry install
+pre-commit install         # run the checks on every commit
+mise run check             # the four Python checks below, apart from the integration tests
 poetry run poe format      # ruff format
 poetry run poe lint        # ruff check (lint-fix to apply fixes)
 poetry run poe mypy
 poetry run poe tests-unit
 poetry run poe tests-integration   # needs Docker: it starts a throwaway Postgres
-make web-check             # the frontend's checks
-make web-e2e               # the frontend's browser tests, against make stack-up
+mise run web-check         # the frontend's checks
+mise run web-e2e           # the frontend's browser tests, against mise run stack-up
 ```
 
-Run the parts yourself instead of `make stack-up`. These targets also publish each service's own port:
+Run the parts yourself instead of `mise run stack-up`. These tasks also publish each service's own port:
 
 ```sh
-make db-up                 # Postgres on localhost:5432; its data lives in a volume
+mise run db-up             # Postgres on localhost:5432; its data lives in a volume
 poetry run poe db-create   # create the tables that are missing (safe to repeat)
-make tts-up                # the speech service on localhost:8001, for audio
+mise run tts-up            # the speech service on localhost:8001, for audio
 poetry run poe api         # the API on http://localhost:8000 (docs at /docs)
-make web-dev               # the lesson player on http://localhost:3000
+mise run web-dev           # the lesson player on http://localhost:3000
 ```
 
 Or run everything in Docker with those ports published, and develop the web app against it:
 
 ```sh
-make stack-up-debug
-make web-dev
+mise run stack-up-debug
+mise run web-dev
 ```
 
 Start again with an empty database (for example after changing a table). This does the `db-up` and `db-create` steps itself:
 
 ```sh
-make db-reset              # delete the volume, then start empty with the tables created
+mise run db-reset          # delete the volume, then start empty with the tables created
 ```
 
 The Simplemma and Stanza lemmatisers are optional: `poetry install --with lemmatisers`.

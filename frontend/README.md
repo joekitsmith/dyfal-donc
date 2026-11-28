@@ -2,26 +2,24 @@
 
 The lesson player, a Next.js app that talks to the API only through its `/api` proxy.
 
-Needs Node 26 and pnpm, once per machine:
+Node and pnpm come from mise, once per machine:
 
 ```
-nvm install && nvm use          # reads .nvmrc
-npm install -g corepack         # Node 26 no longer bundles it
-corepack enable                 # pnpm then installs at the version in package.json
+mise install
 cd frontend && pnpm install
 ```
 
 Then:
 
 ```
-make web-dev     # on localhost:3000, with the API on localhost:8000 (make stack-up-debug)
-make web-check   # lint, types, formatting, tests, generated-types drift, unused code
-make web-e2e     # the browser tests in e2e/, against the stack on make stack-up
-make web-build   # the Docker image
-make web-types   # regenerate openapi.json and the API types after changing the API
+mise run web-dev     # on localhost:3000, with the API on localhost:8000 (mise run stack-up-debug)
+mise run web-check   # lint, types, formatting, tests, generated-types drift, unused code
+mise run web-e2e     # the browser tests in e2e/, against the stack on mise run stack-up
+mise run web-build   # the Docker image
+mise run web-types   # regenerate openapi.json and the API types after changing the API
 ```
 
-In `make web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it. `GET /health` answers without rendering a page or calling the API.
+In `mise run web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it. `GET /health` answers without rendering a page or calling the API.
 
 ## Layout
 

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Lint, types, formatting, tests, generated-types drift and unused code for the frontend"
+#MISE dir="{{config_root}}/frontend"
+set -euo pipefail
+
+exec pnpm check

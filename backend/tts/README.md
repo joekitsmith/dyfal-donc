@@ -7,9 +7,9 @@ The speech service. It speaks the course's English and Welsh with [Piper](https:
 The voice files are downloaded when the image is built (`Dockerfile`), pinned to a revision and a checksum, and `TTS_MODELS_DIRECTORY` (default `/models`) says where they are. `GET /health` answers once every voice is loaded.
 
 ```
-make tts-build   # build the image
-make tts-up      # run it on localhost:8001 (TTS_PORT), for `poe api`
-make stack-up-debug   # or run the whole stack with its ports published
+mise run tts-build        # build the image
+mise run tts-up           # run it on localhost:8001 (TTS_PORT), for `poetry run poe api`
+mise run stack-up-debug   # or run the whole stack with its ports published
 ```
 
 It is published to localhost only, for development. The API is what clients call: `GET /exercises/{exercise_id}/audio/{track}`.

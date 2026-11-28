@@ -233,9 +233,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 
-# Cloudflare quick tunnel (make tunnel)
-.tunnel.log
-.tunnel.pid
-
 # Agent working files
 .agents/

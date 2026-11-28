@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Start the speech service on localhost:TTS_PORT, so poetry run poe api can reach it"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose --file compose.yaml --file compose.debug.yaml up --build --detach --wait tts

@@ -4,8 +4,8 @@ const DEV_SERVER_URL = "http://localhost:3000";
 const WEB_URL = process.env.WEB_URL ?? DEV_SERVER_URL;
 
 /**
- * These tests need the stack running (`make stack-up`). With `WEB_URL` set they drive that address,
- * as `make web-e2e` does; without it they start `pnpm dev`, which needs `make stack-up-debug`.
+ * These tests need the stack running (`mise run stack-up`). With `WEB_URL` set they drive that address,
+ * as `mise run web-e2e` does; without it they start `pnpm dev`, which needs `mise run stack-up-debug`.
  */
 export default defineConfig({
   projects: [

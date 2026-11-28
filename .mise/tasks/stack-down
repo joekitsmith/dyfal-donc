@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Stop the stack, keeping the database volume"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose --file compose.yaml --file compose.debug.yaml down
