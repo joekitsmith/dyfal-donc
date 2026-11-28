@@ -37,4 +37,9 @@ jobs:
           restore-keys: trivy-
 
       - name: Scan
-        run: mise run scan-published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          mise run scan-published "${tag:-latest}"

@@ -235,3 +235,42 @@ jobs:
           test "${#sources[@]}" -eq 2
           docker buildx imagetools create --tag "$IMAGE:${GITHUB_SHA::7}" --tag "$IMAGE:latest" "${sources[@]}"
           docker buildx imagetools inspect "$IMAGE:${GITHUB_SHA::7}"
+
+  release:
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        with:
+          install: false
+          cache: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Release
+        run: |
+          version=$(mise run release-version "$GITHUB_SHA")
+          mise run promote-images "$version" "$GITHUB_SHA" > images.md
+          if ! gh release view "$version" > /dev/null 2>&1; then
+            gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes
+          fi
+          notes=$(gh release view "$version" --json body --jq .body)
+          if [[ "$notes" != *"### Images"* ]]; then
+            { printf '%s\n\n### Images\n\n' "$notes"; cat images.md; } > notes.md
+            gh release edit "$version" --notes-file notes.md
+          fi

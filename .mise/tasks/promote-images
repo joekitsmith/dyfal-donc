@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#MISE description="Tag the published images of a commit with a release version"
+#MISE dir="{{config_root}}"
+#USAGE arg "<version>" help="Release version, a date such as 2026.11.28 or 2026.11.28.2"
+#USAGE arg "<commit>" help="Commit the images were built from; the first seven characters are its tag"
+#USAGE flag "--dry-run" help="Check the images and print what would be tagged, without tagging"
+set -euo pipefail
+
+registry="ghcr.io/joekitsmith/dyfal-donc"
+services=(api tts web)
+
+version="${usage_version:?}"
+commit_tag="${usage_commit:?}"
+commit_tag="${commit_tag:0:7}"
+
+if [[ ! "$version" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[01])(\.[0-9]+)?$ ]]; then
+  echo "The version must be a date like 2026.11.28 or 2026.11.28.2, not ${version}" >&2
+  exit 1
+fi
+
+digest_of() {
+  docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}'
+}
+
+lines=()
+for service in "${services[@]}"; do
+  image="${registry}-${service}"
+  digest=$(digest_of "${image}:${commit_tag}") || {
+    echo "${image}:${commit_tag} does not exist: release a commit that was built on main" >&2
+    exit 1
+  }
+
+  if existing=$(digest_of "${image}:${version}" 2>/dev/null); then
+    if [[ "$existing" != "$digest" ]]; then
+      echo "${image}:${version} already points at a different image" >&2
+      exit 1
+    fi
+  elif [[ "${usage_dry_run:-false}" == "true" ]]; then
+    echo "Would tag ${image}@${digest} as ${version}" >&2
+  else
+    docker buildx imagetools create --tag "${image}:${version}" "${image}@${digest}" > /dev/null
+  fi
+
+  lines+=("- \`${image}:${version}\` (${digest})")
+done
+
+printf '%s\n' "${lines[@]}"
