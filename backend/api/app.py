@@ -20,6 +20,7 @@ from api.routes import (
     problem_reports_router,
     user_settings_router,
 )
+from api.security_headers import SecurityHeadersMiddleware
 from api.settings import Settings
 from api.speech import HttpSpeechClient, SpeechClient
 from persistence.database import create_database_engine, create_session_factory
@@ -57,6 +58,7 @@ def create_app(
         engine.dispose()
 
     app = FastAPI(title="Dyfal donc", lifespan=lifespan)
+    app.add_middleware(SecurityHeadersMiddleware)
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(course_router)
