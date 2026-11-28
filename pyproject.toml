@@ -1,5 +1,6 @@
 [tool.poetry]
 name = "dyfal-donc"
+# Poetry requires a version; releases are numbered by git tag
 version = "0.1.0"
 description = "Spaced-repetition Welsh speaking course with LLM-assisted, human-curated content"
 readme = "README.md"

@@ -16,11 +16,19 @@ They run as user 10001 with a read-only root filesystem, and define no `HEALTHCH
 
 The `Images` workflow builds `api`, `tts` and `web` for `linux/amd64` and `linux/arm64`, scans each one and fails on any high or critical vulnerability that has a fix. A pull request builds and scans. A push to `main` also publishes `ghcr.io/joekitsmith/dyfal-donc-api`, `-tts` and `-web`, each tagged with the first seven characters of the commit SHA and with `latest`.
 
-Deploy by the SHA tag. A new tag reaches the cluster by editing the tag in the `homelab` repository.
+`latest` is the newest build of `main`. Deploy by a release version or a SHA tag instead. A new tag reaches the cluster by editing the tag in the `homelab` repository.
 
 Scan a local image with `mise run scan-image <image>`. A finding that cannot be fixed goes in `.trivyignore.yaml` with a reason and a review date.
 
-The `Rescan` workflow runs `mise run scan-published` on the published `latest` images every day. Give the task a tag to scan another one, such as the tag the cluster uses. A failing run means an image needs a new build or an entry in `.trivyignore.yaml`.
+The `Rescan` workflow runs `mise run scan-published` every day on the newest release, or on `latest` until there is one. Give the task a tag to scan another one, such as the tag the cluster uses. A failing run means an image needs a new build or an entry in `.trivyignore.yaml`.
+
+## Releases
+
+Every push to `main` whose images are published also creates a GitHub Release, versioned with [CalVer](https://calver.org). The three images get the same tag, so deploy by it. The git tag is the only place the version is defined.
+
+A release that needs manual work when deploying, such as a changed table (existing tables are never altered) or a changed setting, should say so at the top of its notes. Edit the release to add it.
+
+`mise run release-version <commit>` shows the version a commit has or would get, and `mise run promote-images <version> <commit> --dry-run` shows what would be tagged.
 
 ## Settings
 
