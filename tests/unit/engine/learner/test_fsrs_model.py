@@ -133,7 +133,9 @@ class TestRetrievability:
     ) -> None:
         memory = memory_model.initial(START)
 
-        with pytest.raises(LearnerError):
+        with pytest.raises(
+            LearnerError, match="cannot be earlier than the previous one"
+        ):
             memory_model.retrievability(memory, START - DAY)
 
 

@@ -37,7 +37,9 @@ class TestHttpSpeechClient:
             httpx2.MockTransport(lambda _request: httpx2.Response(500))
         )
 
-        with pytest.raises(SpeechUnavailableError):
+        with pytest.raises(
+            SpeechUnavailableError, match="Speech synthesis is unavailable"
+        ):
             client.synthesise("Hello", AudioTrack.ENGLISH)
 
     def test_not_reaching_the_service_means_it_is_unavailable(self) -> None:
@@ -46,5 +48,7 @@ class TestHttpSpeechClient:
 
         client = client_answering(httpx2.MockTransport(refuse))
 
-        with pytest.raises(SpeechUnavailableError):
+        with pytest.raises(
+            SpeechUnavailableError, match="Speech synthesis is unavailable"
+        ):
             client.synthesise("Hello", AudioTrack.ENGLISH)

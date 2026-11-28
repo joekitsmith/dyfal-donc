@@ -31,5 +31,5 @@ class TestAsUtc:
         assert moment.tzinfo is UTC
 
     def test_rejects_naive_datetime(self) -> None:
-        with pytest.raises(LearnerError):
+        with pytest.raises(LearnerError, match="must be timezone-aware"):
             as_utc(datetime(2026, 1, 1), "now")

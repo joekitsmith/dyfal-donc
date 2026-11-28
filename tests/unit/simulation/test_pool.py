@@ -75,5 +75,5 @@ class TestBuildPool:
     def test_a_missing_directory_is_an_error(
         self, curriculum: Curriculum, tmp_path: Path
     ) -> None:
-        with pytest.raises(ExerciseError):
+        with pytest.raises(ExerciseError, match="Missing directory"):
             build_pool(curriculum, tmp_path / "missing")

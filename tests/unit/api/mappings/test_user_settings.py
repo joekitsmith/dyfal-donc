@@ -50,7 +50,7 @@ class TestApplyUserSettingsPatch:
         assert changed.welsh_playback == WelshPlayback.SLOW
 
     def test_a_null_is_refused(self) -> None:
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError, match="welsh_playback"):
             UserSettingsPatch.model_validate({"welsh_playback": None})
 
 
