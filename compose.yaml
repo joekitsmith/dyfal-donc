@@ -82,8 +82,8 @@ services:
     ports:
       - "${WEB_PORT:-8080}:80"
     volumes:
-      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./infra/nginx/proxy-headers.conf:/etc/nginx/proxy-headers.conf:ro
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/proxy-headers.conf:/etc/nginx/proxy-headers.conf:ro
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--output-document", "/dev/null", "http://127.0.0.1/"]
       interval: 5s

@@ -21,7 +21,7 @@ make web-build   # the Docker image
 make web-types   # regenerate openapi.json and the API types after changing the API
 ```
 
-In `make web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it.
+In `make web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it. `GET /health` answers without rendering a page or calling the API.
 
 ## Layout
 

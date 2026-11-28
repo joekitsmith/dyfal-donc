@@ -4,7 +4,7 @@ The speech service. It speaks the course's English and Welsh with [Piper](https:
 
 `POST /synthesise` takes `{text, track}` and returns a WAV file. A track is `english`, `welsh-standard` (a woman) or `welsh-slow` (a man). `voices.py` says how each is spoken, and `pace.py` how a Welsh phrase is stretched so every phrase has the same pace.
 
-The voice files are downloaded when the image is built (`Dockerfile`), pinned to a revision and a checksum.
+The voice files are downloaded when the image is built (`Dockerfile`), pinned to a revision and a checksum, and `TTS_MODELS_DIRECTORY` (default `/models`) says where they are. `GET /health` answers once every voice is loaded.
 
 ```
 make tts-build   # build the image

@@ -14,7 +14,7 @@ Postgres, through SQLAlchemy 2 (sync, psycopg 3). The tables are in `models/`: u
 
 Commands and records are plain frozen dataclasses. This package imports nothing from the engine, and the API never imports `models` or `mappings`. Boundary tests check both.
 
-The tables are created from the models. `create_schema` never alters a table that exists, so after changing a model, run `make db-reset`.
+The tables are created from the models, by `python -m persistence.database` (`poe db-create`). `create_schema` never alters a table that exists, so after changing a model, run `make db-reset`.
 
 Copy `.env.example` to `.env` first: Docker Compose and the app both read it. `DATABASE_URL` is required.
 
