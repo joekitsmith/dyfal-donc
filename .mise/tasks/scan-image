@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-#MISE description="Scan a local Docker image for fixable high and critical vulnerabilities"
+#MISE description="Scan a Docker image for fixable high and critical vulnerabilities"
 #MISE dir="{{config_root}}"
 #USAGE arg "<image>" help="Image name and tag, for example dyfal-donc-api:latest"
+#USAGE flag "--platform <platform>" help="Scan the image from its registry for this platform, for example linux/arm64, instead of the local Docker daemon"
 set -euo pipefail
 
+if [[ -n "${usage_platform:-}" ]]; then
+  source_flags=(--image-src remote --platform "$usage_platform")
+else
+  source_flags=(--image-src docker)
+fi
+
 trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-  --image-src docker --ignorefile .trivyignore.yaml "${usage_image:?}"
+  "${source_flags[@]}" --ignorefile .trivyignore.yaml "${usage_image:?}"
