@@ -6,7 +6,7 @@ set -euo pipefail
 
 registry="ghcr.io/joekitsmith/dyfal-donc"
 services=(api tts web)
-platforms=(linux/amd64 linux/arm64)
+platforms=(linux/arm64)
 
 failures=()
 for service in "${services[@]}"; do
