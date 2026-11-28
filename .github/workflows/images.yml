@@ -19,13 +19,11 @@ concurrency:
 
 jobs:
   image:
-    name: image (${{ matrix.service }}, ${{ matrix.architecture }})
-    runs-on: ${{ matrix.runner }}
+    name: image (${{ matrix.service }})
+    runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
-        service: [api, tts, web]
-        architecture: [amd64, arm64]
         include:
           - service: api
             context: .
@@ -36,10 +34,6 @@ jobs:
           - service: web
             context: frontend
             file: frontend/Dockerfile
-          - architecture: amd64
-            runner: ubuntu-24.04
-          - architecture: arm64
-            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,14 +51,14 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          platforms: linux/${{ matrix.architecture }}
+          platforms: linux/arm64
           load: true
           tags: dyfal-donc-${{ matrix.service }}:scan
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           provenance: false
           sbom: false
-          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.architecture }}
-          cache-to: ${{ github.event_name == 'push' && format('type=gha,scope={0}-{1},mode=max', matrix.service, matrix.architecture) || '' }}
+          cache-from: type=gha,scope=${{ matrix.service }}-arm64
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,scope={0}-arm64,mode=max', matrix.service) || '' }}
 
       - name: Date for the vulnerability database cache
         id: day
@@ -87,7 +81,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: layers-${{ matrix.service }}-${{ matrix.architecture }}
+          name: layers-${{ matrix.service }}
           path: layers.txt
           retention-days: 1
           if-no-files-found: error
@@ -104,18 +98,16 @@ jobs:
         run: test "$RESULT" = success
 
   push:
-    name: push (${{ matrix.service }}, ${{ matrix.architecture }})
+    name: push (${{ matrix.service }})
     needs: images
     if: github.event_name == 'push'
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
     strategy:
       fail-fast: false
       matrix:
-        service: [api, tts, web]
-        architecture: [amd64, arm64]
         include:
           - service: api
             context: .
@@ -126,10 +118,6 @@ jobs:
           - service: web
             context: frontend
             file: frontend/Dockerfile
-          - architecture: amd64
-            runner: ubuntu-24.04
-          - architecture: arm64
-            runner: ubuntu-24.04-arm
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/dyfal-donc-${{ matrix.service }}
     steps:
@@ -147,7 +135,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: layers-${{ matrix.service }}-${{ matrix.architecture }}
+          name: layers-${{ matrix.service }}
           path: scanned
 
       - name: Rebuild
@@ -155,13 +143,13 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          platforms: linux/${{ matrix.architecture }}
+          platforms: linux/arm64
           load: true
           tags: dyfal-donc-${{ matrix.service }}:scan
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           provenance: false
           sbom: false
-          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.architecture }}
+          cache-from: type=gha,scope=${{ matrix.service }}-arm64
 
       - name: Check the rebuilt image is the scanned image
         run: |
@@ -172,72 +160,27 @@ jobs:
             exit 1
           fi
 
+      - name: Short commit SHA
+        id: commit
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
       - name: Push
-        id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          platforms: linux/${{ matrix.architecture }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.commit.outputs.short }}
+            ${{ env.IMAGE }}:latest
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           provenance: false
           sbom: false
-          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.architecture }}
-
-      - name: Keep the digest for the manifest
-        env:
-          DIGEST: ${{ steps.push.outputs.digest }}
-        run: |
-          mkdir digests
-          touch "digests/${DIGEST#sha256:}"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: digest-${{ matrix.service }}-${{ matrix.architecture }}
-          path: digests/*
-          retention-days: 1
-          if-no-files-found: error
-
-  publish:
-    name: publish (${{ matrix.service }})
-    needs: push
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [api, tts, web]
-    env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/dyfal-donc-${{ matrix.service }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: digest-${{ matrix.service }}-*
-          path: digests
-          merge-multiple: true
-
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Tag
-        working-directory: digests
-        run: |
-          sources=()
-          for digest in *; do
-            sources+=("$IMAGE@sha256:$digest")
-          done
-          test "${#sources[@]}" -eq 2
-          docker buildx imagetools create --tag "$IMAGE:${GITHUB_SHA::7}" --tag "$IMAGE:latest" "${sources[@]}"
-          docker buildx imagetools inspect "$IMAGE:${GITHUB_SHA::7}"
+          cache-from: type=gha,scope=${{ matrix.service }}-arm64
 
   release:
-    needs: publish
+    needs: push
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     permissions:
