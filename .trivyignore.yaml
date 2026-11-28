@@ -1,3 +1,6 @@
 misconfigurations: []
 # An entry needs an id, a statement giving the reason and an expired_at review date
-vulnerabilities: []
+vulnerabilities:
+  - id: CVE-2026-124851
+    statement: Debian has a fix that the python and node base images do not include yet. Check the next base image rebuild.
+    expired_at: 2026-12-12
