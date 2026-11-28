@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Lint YAML, shell scripts and workflows"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+yamllint .
+shellcheck -x .mise/tasks/*
+actionlint
