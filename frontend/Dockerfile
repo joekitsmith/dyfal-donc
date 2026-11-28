@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26.13.0-trixie-slim AS base
+FROM node:26.13.1-trixie-slim AS base
 
 ENV npm_config_store_dir=/pnpm/store \
     NEXT_TELEMETRY_DISABLED=1
@@ -23,7 +23,7 @@ COPY . .
 RUN pnpm build
 
 
-FROM node:26.13.0-trixie-slim AS run
+FROM node:26.13.1-trixie-slim AS run
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

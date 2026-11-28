@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14.9-slim-trixie AS build
+FROM python:3.14.10-slim-trixie AS build
 
 ARG POETRY_VERSION=2.5.2
 
@@ -26,7 +26,7 @@ ADD --chmod=644 --checksum=sha256:0a309668932205e762801f1efc2736cd4b0120329622ad
 ADD --chmod=644 --checksum=sha256:c0f0d124e5895c00e7c03b35dcc8287f319a6998a365b182deb5c8e752ee8c1e https://huggingface.co/rhasspy/piper-voices/resolve/6b9cfaacb4fb2e02a9621227e3c1a48bec9710c3/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json /models/
 
 
-FROM python:3.14.9-slim-trixie
+FROM python:3.14.10-slim-trixie
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
