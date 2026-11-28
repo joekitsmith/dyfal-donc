@@ -29,6 +29,8 @@ FROM python:3.14.9-slim-trixie
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    # Stops onnxruntime connecting to Microsoft's telemetry service
+    ORT_DISABLE_TELEMETRY=1 \
     PATH=/app/.venv/bin:$PATH \
     PYTHONPATH=/app/backend
 
