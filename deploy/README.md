@@ -20,6 +20,8 @@ Deploy by the SHA tag. A new tag reaches the cluster by editing the tag in the `
 
 Scan a local image with `mise run scan-image <image>`. A finding that cannot be fixed goes in `.trivyignore.yaml` with a reason and a review date.
 
+The `Rescan` workflow scans the published `latest` images every day. A failing run means an image needs a new build or an entry in `.trivyignore.yaml`.
+
 ## Settings
 
 Every setting is an environment variable, and nothing is baked into an image.
