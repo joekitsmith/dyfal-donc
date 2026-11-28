@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14.9-slim-trixie AS build
+FROM python:3.14.10-slim-trixie AS build
 
 ARG POETRY_VERSION=2.5.2
 
@@ -14,9 +14,10 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY pyproject.toml poetry.lock ./
 RUN --mount=type=cache,target=/root/.cache/pypoetry \
     poetry install --only main --no-root
+RUN .venv/bin/python -m pip uninstall --yes pip
 
 
-FROM python:3.14.9-slim-trixie
+FROM python:3.14.10-slim-trixie
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

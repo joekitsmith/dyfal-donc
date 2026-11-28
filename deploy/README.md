@@ -12,6 +12,14 @@ Requirements for running this repository anywhere other than your own machine, f
 
 They run as user 10001 with a read-only root filesystem, and define no `HEALTHCHECK`: probes belong to the deployment. `/ready` needs the database. `api` connects to `tts` and Postgres. `tts` and `web` make no outbound connections. Piper is GPL-3.0, which is why `tts` is its own service.
 
+## Building and publishing
+
+The `Images` workflow builds `api`, `tts` and `web` for `linux/amd64` and `linux/arm64`, scans each one and fails on any high or critical vulnerability that has a fix. A pull request builds and scans. A push to `main` also publishes `ghcr.io/joekitsmith/dyfal-donc-api`, `-tts` and `-web`, each tagged with the first seven characters of the commit SHA and with `latest`.
+
+Deploy by the SHA tag. A new tag reaches the cluster by editing the tag in the `homelab` repository.
+
+Scan a local image with `mise run scan-image <image>`. A finding that cannot be fixed goes in `.trivyignore.yaml` with a reason and a review date.
+
 ## Settings
 
 Every setting is an environment variable, and nothing is baked into an image.
