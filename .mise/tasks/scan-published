@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Scan the published images for both platforms"
+#MISE dir="{{config_root}}"
+#USAGE arg "[tag]" default="latest" help="Tag to scan, for example latest or a commit SHA tag"
+set -euo pipefail
+
+registry="ghcr.io/joekitsmith/dyfal-donc"
+services=(api tts web)
+platforms=(linux/amd64 linux/arm64)
+
+failures=()
+for service in "${services[@]}"; do
+  for platform in "${platforms[@]}"; do
+    echo "== ${service} ${platform}"
+    mise run scan-image "${registry}-${service}:${usage_tag:-latest}" --platform "${platform}" || failures+=("${service} ${platform}")
+  done
+done
+
+if [[ ${#failures[@]} -gt 0 ]]; then
+  printf 'Scan failed for %s\n' "${failures[@]}"
+  exit 1
+fi
+echo "published images passed"
