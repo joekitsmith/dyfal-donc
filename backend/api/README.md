@@ -1,6 +1,6 @@
 # api
 
-A FastAPI app that runs the learn loop. It loads the course release (the files under `curriculum/`, identified by a hash of them) at startup. The endpoints and their schemas are in the generated OpenAPI docs at `/docs`.
+A FastAPI app that runs the learn loop. It loads the course release (the files under `curriculum/`, identified by a hash of them) at startup. The endpoints and their schemas are in the generated OpenAPI docs at `/docs`, which are served only when `DOCS_ENABLED=true` (`.env.example` sets it).
 
 ```
 poetry run poe api   # run locally with reload
@@ -23,4 +23,5 @@ A browser starts as a guest (`POST /auth/guest`) and can add a passkey later to 
 - `passkeys.py`, `tokens.py`, `login_sessions.py`, `recovery_codes.py`: the sign-in logic with no web framework or database in it: the WebAuthn ceremonies, the session token and its hash, when a session expires, and the single-use recovery codes. A boundary test keeps them that way. `session_cookie.py` sets the cookie.
 - `speech.py`: the client for the `tts` service. It speaks only course text, so clients never send any.
 - `error_handlers.py`: which errors become which status codes.
+- `security_headers.py`: the middleware that sets the security headers on every response.
 - `course.py`: loads the course release and hashes its files.

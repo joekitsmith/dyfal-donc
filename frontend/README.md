@@ -19,7 +19,7 @@ mise run web-build   # the Docker image
 mise run web-types   # regenerate openapi.json and the API types after changing the API
 ```
 
-In `mise run web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it. `GET /health` answers without rendering a page or calling the API.
+In `mise run web-dev`, `API_URL` says where `/api` is proxied to (default `http://localhost:8000`). In Docker, nginx does that, so the image has no API address in it. `GET /health` answers without rendering a page or calling the API. The app sets its own security headers on every route: see `src/config/security-headers.ts`.
 
 ## Layout
 

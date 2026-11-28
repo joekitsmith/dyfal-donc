@@ -1,13 +1,19 @@
+from collections.abc import Iterator
+from pathlib import Path
+
 import httpx2
 import pytest
 from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 
+from api.app import create_app
 from api.security_headers import (
     CONTENT_SECURITY_POLICY,
     SECURITY_HEADERS,
     SecurityHeadersMiddleware,
 )
+from api.settings import Settings
+from persistence.database import DatabaseSettings
 
 HEADER_NAMES = (
     "Content-Security-Policy",
@@ -68,14 +74,46 @@ class TestApp:
         assert response.headers["content-type"] == "audio/wav"
         assert_each_header_once(response)
 
-    def test_the_documentation_page_has_no_content_security_policy(
-        self, client: TestClient
+    @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+    def test_the_docs_are_not_served_by_default(
+        self, client: TestClient, path: str
     ) -> None:
-        response = client.get("/docs")
+        response = client.get(path)
+
+        assert response.status_code == 404
+        assert_each_header_once(response)
+
+
+class TestDocsEnabled:
+    @pytest.fixture
+    def docs_client(self, curriculum_directory: Path) -> Iterator[TestClient]:
+        app = create_app(
+            Settings(
+                docs_enabled=True,
+                curriculum_directory=curriculum_directory,
+                database=DatabaseSettings(
+                    url="postgresql+psycopg://test@unreachable/db"
+                ),
+            )
+        )
+        with TestClient(app) as test_client:
+            yield test_client
+
+    def test_the_interactive_docs_are_served(self, docs_client: TestClient) -> None:
+        for path in ("/docs", "/redoc", "/openapi.json"):
+            assert docs_client.get(path).status_code == 200, path
+
+    def test_html_has_no_content_security_policy(self, docs_client: TestClient) -> None:
+        response = docs_client.get("/docs")
 
         assert response.headers["content-type"].startswith("text/html")
         assert "content-security-policy" not in response.headers
         assert response.headers["x-frame-options"] == "DENY"
+
+    def test_json_still_has_it(self, docs_client: TestClient) -> None:
+        response = docs_client.get("/openapi.json")
+
+        assert response.headers["content-security-policy"] == CONTENT_SECURITY_POLICY
 
 
 class TestMiddleware:

@@ -22,6 +22,7 @@ Every setting is an environment variable, and nothing is baked into an image.
 | `api` | `TTS_URL` | Where `tts` is. |
 | `api` | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS` | See Passkeys. |
 | `api` | `SESSION_COOKIE_SECURE` | Defaults to `true`. |
+| `api` | `DOCS_ENABLED` | Serves `/docs`, `/redoc` and `/openapi.json`. Leave it unset. |
 | `postgres` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | The official image. |
 
 The API's other settings have defaults and are in [`backend/api/README.md`](../backend/api/README.md).
@@ -51,6 +52,14 @@ Postgres 17 is what Compose and the tests use. The database runs as a single ins
 
 The web app is served at `/` and the API at `/api`, with the prefix removed before the API sees it. The `web` image does not proxy `/api` itself.
 
+The nginx configuration in `nginx/` is for local Compose only. It gives the browser one origin and applies no limits or headers.
+
+### Security headers
+
+`web` and `api` each set these on every response: `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. They are defined in `frontend/src/config/security-headers.ts` and `backend/api/security_headers.py`. The front layer should not add them, because a second copy is sent as a second header.
+
+`Strict-Transport-Security` is not set by either image: add it where TLS ends.
+
 ### Limits the front layer should apply
 
 Per client address, answering `429` once the rate and burst are used up. A limiter must key on the real client address, and a route with its own row is not counted against `/api/auth/`.
@@ -63,4 +72,4 @@ Per client address, answering `429` once the rate and burst are used up. A limit
 | `/api/me/problem-reports` | 5 per minute | 3 |
 | `/api/exercises/` and `/api/items/` | 20 per second | 40 |
 
-Responses under `/api/` should not be buffered, and speech needs a 60 second read timeout.
+Responses under `/api/` should not be buffered, and speech needs a 60 second read timeout. The nginx in Compose applies none of these limits.

@@ -13,13 +13,15 @@ CONTENT_SECURITY_POLICY = "default-src 'none'; frame-ancestors 'none'"
 class SecurityHeadersMiddleware:
     """Sets the security headers on every response, replacing any the route set.
 
-    The content security policy is left off HTML, which only the documentation
-    pages are, because they load their scripts and styles from elsewhere.
-    Written as plain ASGI so audio is passed through as it is produced.
+    ``html_without_policy`` leaves the content security policy off HTML
+    responses, for the interactive docs, which load their scripts and styles
+    from elsewhere. Written as plain ASGI so audio is passed through as it is
+    produced.
     """
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, html_without_policy: bool = False) -> None:
         self._app = app
+        self._html_without_policy = html_without_policy
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -32,7 +34,8 @@ class SecurityHeadersMiddleware:
                 for name, value in SECURITY_HEADERS:
                     headers[name] = value
 
-                if not headers.get("content-type", "").startswith("text/html"):
+                is_html = headers.get("content-type", "").startswith("text/html")
+                if not (is_html and self._html_without_policy):
                     headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
 
             await send(message)

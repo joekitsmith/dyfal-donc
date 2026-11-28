@@ -57,8 +57,19 @@ def create_app(
         http_client.close()
         engine.dispose()
 
-    app = FastAPI(title="Dyfal donc", lifespan=lifespan)
-    app.add_middleware(SecurityHeadersMiddleware)
+    docs_url = "/docs" if app_settings.docs_enabled else None
+    redoc_url = "/redoc" if app_settings.docs_enabled else None
+    openapi_url = "/openapi.json" if app_settings.docs_enabled else None
+    app = FastAPI(
+        title="Dyfal donc",
+        lifespan=lifespan,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
+    )
+    app.add_middleware(
+        SecurityHeadersMiddleware, html_without_policy=app_settings.docs_enabled
+    )
     register_error_handlers(app)
     app.include_router(health_router)
     app.include_router(course_router)
