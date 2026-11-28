@@ -14,7 +14,7 @@ They run as user 10001 with a read-only root filesystem, and define no `HEALTHCH
 
 ## Building and publishing
 
-The `Images` workflow builds `api`, `tts` and `web` for `linux/amd64` and `linux/arm64`, scans each one and fails on any high or critical vulnerability that has a fix. A pull request builds and scans. A push to `main` also publishes `ghcr.io/joekitsmith/dyfal-donc-api`, `-tts` and `-web`, each tagged with the first seven characters of the commit SHA and with `latest`.
+The `Images` workflow builds `api`, `tts` and `web` for `linux/arm64`, scans each one and fails on any high or critical vulnerability that has a fix. A pull request builds and scans. A push to `main` also publishes `ghcr.io/joekitsmith/dyfal-donc-api`, `-tts` and `-web`, each tagged with the first seven characters of the commit SHA and with `latest`.
 
 `latest` is the newest build of `main`. Deploy by a release version or a SHA tag instead. A new tag reaches the cluster by editing the tag in the `homelab` repository.
 

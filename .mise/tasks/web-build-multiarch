@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Check that the web image builds for the Raspberry Pi as well as for x86 machines. Nothing is published"
-#MISE dir="{{config_root}}"
-set -euo pipefail
-
-docker buildx build --platform linux/amd64,linux/arm64 frontend
