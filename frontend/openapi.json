@@ -580,6 +580,19 @@
         "title": "ProgressResponse",
         "type": "object"
       },
+      "ReadinessResponse": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ReadinessResponse",
+        "type": "object"
+      },
       "RecoveryCodeSignInRequest": {
         "properties": {
           "code": {
@@ -1772,6 +1785,24 @@
           }
         },
         "summary": "Patch Settings"
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready"
       }
     }
   }

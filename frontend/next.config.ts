@@ -8,6 +8,7 @@ const DEFAULT_API_URL = "http://localhost:8000";
 
 /** Outside `next dev` the reverse proxy in front of the app sends `/api` to the API. */
 const nextConfig: NextConfig = {
+  images: { maximumDiskCacheSize: 0, unoptimized: true },
   output: "standalone",
   reactCompiler: true,
   rewrites() {

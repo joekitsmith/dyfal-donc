@@ -1,8 +1,11 @@
 import io
 import wave
 
+import docker
 import httpx2
 import pytest
+
+from tests.integration.conftest import TTS_IMAGE
 
 TRACK_TEXT = {
     "english": "I can go",
@@ -34,6 +37,11 @@ class TestSpeechContainer:
 
         assert audio.startswith(b"RIFF")
         assert seconds(audio) > 0.3
+
+    def test_the_image_turns_onnxruntime_telemetry_off(self, tts_url: str) -> None:
+        environment = docker.from_env().images.get(TTS_IMAGE).attrs["Config"]["Env"]
+
+        assert "ORT_DISABLE_TELEMETRY=1" in environment
 
     def test_the_slow_welsh_track_takes_longer_than_the_standard_welsh_track(
         self, tts_url: str

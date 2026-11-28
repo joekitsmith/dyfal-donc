@@ -1,5 +1,8 @@
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from persistence.database.errors import DatabaseUnavailableError
 from persistence.database.repositories import (
     ChallengeRepository,
     CredentialRepository,
@@ -33,6 +36,13 @@ class UnitOfWork:
         self.learners = LearnerRepository(session)
         self.selections = SelectionRepository(session)
         self.events = EventRepository(session)
+
+    def ping(self) -> None:
+        """Check that the database answers, raising ``DatabaseUnavailableError`` if not."""
+        try:
+            self._session.execute(text("SELECT 1"))
+        except SQLAlchemyError as error:
+            raise DatabaseUnavailableError("The database is unavailable") from error
 
     def commit(self) -> None:
         self._session.commit()

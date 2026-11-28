@@ -2,6 +2,10 @@ class DatabaseError(Exception):
     """Base class for the errors the repositories raise."""
 
 
+class DatabaseUnavailableError(DatabaseError):
+    """The database did not answer."""
+
+
 class LearnerNotFoundError(DatabaseError):
     pass
 

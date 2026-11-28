@@ -23,7 +23,7 @@ from api.schemas.exercise import (
     NextExerciseResponse,
     NothingEligibleResponse,
 )
-from api.schemas.health import HealthResponse
+from api.schemas.health import HealthResponse, ReadinessResponse
 from api.schemas.learning_session import (
     ItemResponse,
     SentenceResponse,
@@ -70,6 +70,7 @@ __all__ = [
     "ProblemReportRequest",
     "ProblemSource",
     "ProgressResponse",
+    "ReadinessResponse",
     "RecoveryCodeSignInRequest",
     "RecoveryCodeStatusResponse",
     "RecoveryCodesResponse",

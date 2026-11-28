@@ -33,9 +33,13 @@ Then open http://localhost:8080. Only nginx is published: it serves the app and 
   - [`simulation/`](backend/simulation/README.md): a seeded fake learner
   - [`tools/`](backend/tools/suggest_forms.py): command-line helpers for authors
 - [`frontend/`](frontend/README.md): the lesson player, a Next.js app
-- `infra/nginx/`: the reverse proxy in front of the app and the API
+- [`deploy/`](deploy/README.md): what a deployment needs, and the nginx configuration for the local Compose stack
 - [`curriculum/`](curriculum/README.md): the course content as YAML
 - `tests/`: unit and integration tests, mirroring the package names
+
+## Deployment
+
+The images, their settings and what a deployment must provide are in [`deploy/`](deploy/README.md).
 
 ## Development
 
