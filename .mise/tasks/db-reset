@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Delete the database volume, then start an empty database with its tables"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose --file compose.yaml --file compose.debug.yaml down --volumes
+mise run db-up
+poetry run poe db-create

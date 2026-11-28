@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Everything in Docker, reached through nginx on http://localhost:WEB_PORT"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+docker compose up --build --detach --wait
+echo "Ready on http://localhost:${WEB_PORT:-8080}"

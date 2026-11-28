@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Regenerate the API's OpenAPI schema and the frontend's types from it"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+poetry run poe openapi
+cd frontend
+pnpm types

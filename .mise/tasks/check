@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="The Python checks CI runs, apart from the integration tests"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+poetry run poe format --check
+poetry run poe lint
+poetry run poe mypy
+poetry run poe tests-unit

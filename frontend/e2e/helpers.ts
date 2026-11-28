@@ -7,7 +7,7 @@ export async function requireStack(request: APIRequestContext): Promise<void> {
 
   if (response?.ok() !== true) {
     throw new Error(
-      "The API is not reachable. Run `make stack-up`, and `poetry run poe db-create` the first time, then try again",
+      "The API is not reachable. Run `mise run stack-up`, and `poetry run poe db-create` the first time, then try again",
     );
   }
 }

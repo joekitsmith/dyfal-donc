@@ -14,15 +14,15 @@ Postgres, through SQLAlchemy 2 (sync, psycopg 3). The tables are in `models/`: u
 
 Commands and records are plain frozen dataclasses. This package imports nothing from the engine, and the API never imports `models` or `mappings`. Boundary tests check both.
 
-The tables are created from the models, by `python -m persistence.database` (`poe db-create`). `create_schema` never alters a table that exists, so after changing a model, run `make db-reset`.
+The tables are created from the models, by `python -m persistence.database` (`poetry run poe db-create`). `create_schema` never alters a table that exists, so after changing a model, run `mise run db-reset`.
 
 Copy `.env.example` to `.env` first: Docker Compose and the app both read it. `DATABASE_URL` is required.
 
 ```
-make db-up      # Postgres in Docker (its data lives in a volume)
-poe db-create   # create the tables that are missing
-make db-reset   # delete the volume, then start empty with the tables created
-make db-down    # stop it, keeping the data
+mise run db-up             # Postgres in Docker (its data lives in a volume)
+poetry run poe db-create   # create the tables that are missing
+mise run db-reset          # delete the volume, then start empty with the tables created
+mise run db-down           # stop it, keeping the data
 ```
 
 The integration tests start their own throwaway Postgres with testcontainers, so they need Docker and never touch the development database.
