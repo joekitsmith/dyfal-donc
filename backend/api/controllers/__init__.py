@@ -31,6 +31,7 @@ from api.controllers.learners import (
     record_outcome,
 )
 from api.controllers.problem_reports import report_problem
+from api.controllers.readiness import check_readiness
 from api.controllers.user_settings import change_user_settings, describe_user_settings
 
 __all__ = [
@@ -41,6 +42,7 @@ __all__ = [
     "begin_passkey_authentication",
     "begin_passkey_registration",
     "change_user_settings",
+    "check_readiness",
     "report_problem",
     "delete_account",
     "describe_course",

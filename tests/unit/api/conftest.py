@@ -4,11 +4,19 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from sqlalchemy.orm import Session
+
 from api.app import create_app
 from api.errors import SpeechUnavailableError
 from api.schemas import AudioTrack
 from api.settings import DEFAULT_CURRICULUM_DIRECTORY, Settings
-from persistence.database import DatabaseSettings
+from persistence.database import (
+    DatabaseSettings,
+    UnitOfWork,
+    create_database_engine,
+)
+
+REFUSED_DATABASE_URL = "postgresql+psycopg://nobody@127.0.0.1:1/db"
 
 
 @pytest.fixture
@@ -68,3 +76,29 @@ def audio_client(
     )
     with TestClient(app) as test_client:
         yield test_client
+
+
+class ReachableUnitOfWork(UnitOfWork):
+    """A unit of work whose database always answers."""
+
+    def ping(self) -> None:
+        return None
+
+
+@pytest.fixture
+def reachable_unit_of_work() -> Iterator[UnitOfWork]:
+    engine = create_database_engine(REFUSED_DATABASE_URL)
+    with Session(engine) as session:
+        yield ReachableUnitOfWork(session)
+
+    engine.dispose()
+
+
+@pytest.fixture
+def unreachable_unit_of_work() -> Iterator[UnitOfWork]:
+    """A unit of work whose database refuses the connection."""
+    engine = create_database_engine(REFUSED_DATABASE_URL)
+    with Session(engine) as session:
+        yield UnitOfWork(session)
+
+    engine.dispose()

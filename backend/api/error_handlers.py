@@ -20,6 +20,7 @@ from api.errors import (
 from persistence.database.errors import (
     ChallengeNotFoundError,
     CredentialAlreadyRegisteredError,
+    DatabaseUnavailableError,
     RecoveryCodeNotFoundError,
     EventOutOfOrderError,
     LearnerNotFoundError,
@@ -36,6 +37,7 @@ STATUS_FOR_ERROR: dict[type[Exception], int] = {
     LearningSessionNotFoundError: status.HTTP_404_NOT_FOUND,
     UnknownReportSubjectError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     SpeechUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
+    DatabaseUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
     LearnerNotFoundError: status.HTTP_404_NOT_FOUND,
     SelectionNotFoundError: status.HTTP_404_NOT_FOUND,
     SelectionExpiredError: status.HTTP_410_GONE,
