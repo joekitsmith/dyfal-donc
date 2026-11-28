@@ -1,3 +1,4 @@
+# Every hook is local and runs through mise, so pre-commit never fetches hook repositories.
 repos:
   - repo: local
     hooks:
@@ -20,8 +21,6 @@ repos:
         types: [python]
         pass_filenames: false
 
-  - repo: local
-    hooks:
       - id: openapi-schema
         name: openapi-schema
         entry: mise exec -- bash -c 'poetry run poe openapi && cd frontend && pnpm types'
@@ -56,13 +55,55 @@ repos:
         files: ^frontend/
         pass_filenames: false
 
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
-    hooks:
       - id: trailing-whitespace
-      - id: end-of-file-fixer
+        name: trailing whitespace
+        entry: mise exec -- trailing-whitespace-fixer --markdown-linebreak-ext=md
+        language: system
+        types: [text]
 
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: v1.5.0
-    hooks:
-      - id: detect-secrets
+      - id: end-of-file-fixer
+        name: end of file newline
+        entry: mise exec -- end-of-file-fixer
+        language: system
+        types: [text]
+
+      - id: check-yaml
+        name: yaml syntax
+        entry: mise exec -- check-yaml --allow-multiple-documents
+        language: system
+        types: [yaml]
+
+      - id: check-added-large-files
+        name: large files
+        entry: mise exec -- check-added-large-files
+        language: system
+
+      - id: check-merge-conflict
+        name: merge conflict markers
+        entry: mise exec -- check-merge-conflict
+        language: system
+        types: [text]
+
+      - id: yamllint
+        name: yamllint
+        entry: mise exec -- yamllint
+        language: system
+        types: [yaml]
+
+      - id: shellcheck
+        name: shellcheck
+        entry: mise exec -- shellcheck -x
+        language: system
+        types: [shell]
+
+      - id: actionlint
+        name: actionlint
+        entry: mise exec -- actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
+
+      - id: gitleaks
+        name: gitleaks
+        entry: mise exec -- gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner
+        language: system
+        pass_filenames: false
