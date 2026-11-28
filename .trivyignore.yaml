@@ -1,1 +1,3 @@
 misconfigurations: []
+# An entry needs an id, a statement giving the reason and an expired_at review date
+vulnerabilities: []

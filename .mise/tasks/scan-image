@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Scan a local Docker image for fixable high and critical vulnerabilities"
+#MISE dir="{{config_root}}"
+#USAGE arg "<image>" help="Image name and tag, for example dyfal-donc-api:latest"
+set -euo pipefail
+
+trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+  --image-src docker --ignorefile .trivyignore.yaml "${usage_image:?}"
