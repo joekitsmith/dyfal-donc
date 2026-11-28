@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Scan the Dockerfiles for misconfigurations"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --misconfig-scanners dockerfile \
+  --skip-dirs .git,.agents,.venv,node_modules,.next .

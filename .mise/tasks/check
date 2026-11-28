@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="The Python checks CI runs, apart from the integration tests"
+#MISE description="The checks CI runs, apart from the integration tests and scans"
 #MISE dir="{{config_root}}"
 set -euo pipefail
 
+mise run lint-config
 poetry run poe format --check
 poetry run poe lint
 poetry run poe mypy

@@ -49,7 +49,8 @@ Run `mise tasks` to list the tasks. With [mise activated in your shell](https://
 ```sh
 poetry install
 pre-commit install         # run the checks on every commit
-mise run check             # the four Python checks below, apart from the integration tests
+mise run check             # YAML, shell and workflow lint, then the four Python checks below, apart from the integration tests
+mise run scan              # gitleaks over the history, Trivy over the Dockerfiles
 poetry run poe format      # ruff format
 poetry run poe lint        # ruff check (lint-fix to apply fixes)
 poetry run poe mypy

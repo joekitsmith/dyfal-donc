@@ -7,7 +7,7 @@ from api.app import create_app
 from api.settings import Settings
 from persistence.database import DatabaseSettings
 
-UNUSED_DATABASE_URL = "postgresql+psycopg://unused/unused"  # pragma: allowlist secret
+UNUSED_DATABASE_URL = "postgresql+psycopg://unused/unused"
 
 
 def render_openapi_schema() -> str:
